@@ -1,0 +1,89 @@
+<%- include('../partials/head') %>
+<div class="page page-narrow">
+  <a class="back-link" href="<%= student ? '/alunos/' + student.id : '/alunos' %>"><%- include('../partials/icon', { name: 'back' }) %> Voltar</a>
+  <h1><%= student ? 'Editar aluno' : 'Cadastrar aluno' %></h1>
+  <% if (Object.keys(errors).length) { %>
+    <div class="flash flash-error" role="alert"><span>Revise os campos destacados.</span></div>
+  <% } %>
+  <form method="post" action="<%= student ? '/alunos/' + student.id : '/alunos' %>" enctype="multipart/form-data" class="form card" data-loading novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="photo-field">
+      <%- include('../partials/avatar', { person: student, src: student ? '/arquivos/alunos/' + student.id + '/foto' : null, size: 'lg' }) %>
+      <div class="field <%= errors.photo ? 'has-error' : '' %>">
+        <label for="photo">Foto <span class="optional">(opcional)</span></label>
+        <input id="photo" name="photo" type="file" accept="image/png,image/jpeg">
+        <p class="hint">PNG ou JPG, até 3 MB. A foto é privada e não aparece na ficha do aluno.</p>
+        <% if (student && student.photo_file) { %>
+          <label class="check"><input type="checkbox" name="remove_photo" value="1"> Remover foto atual</label>
+        <% } %>
+        <%- include('../partials/field-error', { field: 'photo' }) %>
+      </div>
+    </div>
+
+    <div class="field <%= errors.full_name ? 'has-error' : '' %>">
+      <label for="full_name">Nome completo <span class="req">*</span></label>
+      <input id="full_name" name="full_name" required maxlength="120" value="<%= values.full_name || '' %>" autocomplete="off">
+      <%- include('../partials/field-error', { field: 'full_name' }) %>
+    </div>
+
+    <div class="grid-form">
+      <div class="field <%= errors.phone ? 'has-error' : '' %>">
+        <label for="phone">Telefone (WhatsApp) <span class="req">*</span></label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" required maxlength="30" placeholder="+55 11 98765-4321"
+               value="<%= values.phone_input || (values.phone && /^\d+$/.test(values.phone) ? fmt.formatPhone(values.phone) : (values.phone || '')) %>">
+        <p class="hint">Com DDD. Sem o código do país, consideramos +55 (Brasil).</p>
+        <%- include('../partials/field-error', { field: 'phone' }) %>
+      </div>
+      <div class="field <%= errors.email ? 'has-error' : '' %>">
+        <label for="email">E-mail <span class="optional">(opcional)</span></label>
+        <input id="email" name="email" type="email" maxlength="200" value="<%= values.email || '' %>">
+        <%- include('../partials/field-error', { field: 'email' }) %>
+      </div>
+    </div>
+
+    <div class="field <%= errors.goal ? 'has-error' : '' %>">
+      <label for="goal">Objetivo do treinamento <span class="req">*</span></label>
+      <input id="goal" name="goal" required maxlength="300" placeholder="Ex.: hipertrofia, emagrecimento, condicionamento" value="<%= values.goal || '' %>">
+      <%- include('../partials/field-error', { field: 'goal' }) %>
+    </div>
+
+    <div class="grid-form">
+      <fieldset class="field <%= errors.level ? 'has-error' : '' %>">
+        <legend>Nível <span class="req">*</span></legend>
+        <div class="segmented">
+          <% Object.entries(fmt.LEVELS).forEach(([key, label]) => { %>
+            <label><input type="radio" name="level" value="<%= key %>" <%= values.level === key ? 'checked' : '' %> required><span><%= label %></span></label>
+          <% }) %>
+        </div>
+        <%- include('../partials/field-error', { field: 'level' }) %>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Situação</legend>
+        <div class="segmented">
+          <label><input type="radio" name="status" value="ativo" <%= values.status !== 'inativo' ? 'checked' : '' %>><span>Ativo</span></label>
+          <label><input type="radio" name="status" value="inativo" <%= values.status === 'inativo' ? 'checked' : '' %>><span>Inativo</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="private-box">
+      <p class="private-title"><%- include('../partials/icon', { name: 'lock' }) %> Somente você vê estas informações</p>
+      <p class="hint">Não aparecem no PDF, no link compartilhado nem na mensagem do WhatsApp.</p>
+      <div class="field">
+        <label for="restrictions">Restrições informadas pelo aluno</label>
+        <textarea id="restrictions" name="restrictions" rows="3" maxlength="4000" placeholder="Ex.: dor no joelho direito, hipertensão controlada"><%= values.restrictions || '' %></textarea>
+      </div>
+      <div class="field">
+        <label for="private_notes">Observações privadas</label>
+        <textarea id="private_notes" name="private_notes" rows="3" maxlength="4000"><%= values.private_notes || '' %></textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="<%= student ? '/alunos/' + student.id : '/alunos' %>">Cancelar</a>
+      <button class="btn btn-primary" type="submit"><%= student ? 'Salvar alterações' : 'Cadastrar aluno' %></button>
+    </div>
+  </form>
+</div>
+<%- include('../partials/foot') %>

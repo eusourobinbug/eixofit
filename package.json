@@ -1,0 +1,37 @@
+{
+  "name": "eixofit",
+  "version": "0.1.0",
+  "description": "EixoFit — plataforma para professores de educação física e personal trainers montarem e compartilharem fichas de treino.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "test": "node --test test/flows.test.js"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.1",
+    "pdfkit": "^0.21.0"
+  },
+  "devDependencies": {
+    "unpdf": "^2.2.2"
+  },
+  "license": "MIT",
+  "author": "Jairo Carvalho (Robin Bug)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/eusourobinbug/eixofit.git"
+  },
+  "homepage": "https://github.com/eusourobinbug/eixofit",
+  "bugs": {
+    "url": "https://github.com/eusourobinbug/eixofit/issues"
+  }
+}

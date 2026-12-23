@@ -1,0 +1,64 @@
+<%# Ficha exatamente como o aluno recebe. Usa apenas "view" (dados destinados ao aluno). %>
+<article class="sheet">
+  <header class="sheet-head">
+    <div class="sheet-brand"><%- include('logo') %><span>EixoFit</span></div>
+    <div class="sheet-teacher">
+      <% if (typeof logoSrc !== 'undefined' && logoSrc) { %><img class="sheet-logo" src="<%= logoSrc %>" alt="Logo de <%= view.teacher.name %>"><% } %>
+      <div>
+        <strong><%= view.teacher.name %></strong>
+        <% if (view.teacher.professional_registry) { %><span class="muted small"><%= view.teacher.professional_registry %></span><% } %>
+      </div>
+    </div>
+  </header>
+  <div class="sheet-title">
+    <h1><%= view.name %></h1>
+    <dl class="sheet-meta">
+      <div><dt>Aluno(a)</dt><dd><%= view.student_name %></dd></div>
+      <% if (view.goal) { %><div><dt>Objetivo</dt><dd><%= view.goal %></dd></div><% } %>
+      <% if (view.start_date) { %><div><dt>Início</dt><dd><%= fmt.formatDate(view.start_date) %></dd></div><% } %>
+      <% if (view.review_date) { %><div><dt>Revisão</dt><dd><%= fmt.formatDate(view.review_date) %></dd></div><% } %>
+    </dl>
+  </div>
+
+  <% if (view.days.length > 1) { %>
+    <nav class="sheet-jump" aria-label="Ir para o treino">
+      <% view.days.forEach((d, i) => { %><a href="#treino-<%= i + 1 %>"><%= d.name %></a><% }) %>
+    </nav>
+  <% } %>
+
+  <% view.days.forEach((day, di) => { %>
+    <section class="sheet-day" id="treino-<%= di + 1 %>">
+      <h2><%= day.name %></h2>
+      <% if (day.notes) { %><p class="sheet-day-notes"><%= day.notes %></p><% } %>
+      <% if (!day.exercises.length) { %>
+        <p class="muted small">Nenhum exercício neste treino.</p>
+      <% } else { %>
+        <ol class="sheet-exercises">
+          <% day.exercises.forEach((ex, ei) => { %>
+            <li class="sheet-ex">
+              <div class="sheet-ex-head">
+                <span class="sheet-ex-num"><%= ei + 1 %></span>
+                <h3><%= ex.name %></h3>
+              </div>
+              <dl class="sheet-ex-data">
+                <div><dt>Séries</dt><dd><%= ex.sets || '–' %></dd></div>
+                <div><dt>Reps/Duração</dt><dd><%= ex.reps || '–' %></dd></div>
+                <div><dt>Carga</dt><dd><%= ex.load || '–' %></dd></div>
+                <div><dt>Descanso</dt><dd><%= ex.rest || '–' %></dd></div>
+              </dl>
+              <% if (ex.notes) { %><p class="sheet-ex-notes"><%= ex.notes %></p><% } %>
+              <% if (ex.video_url) { %><a class="sheet-video" href="<%= ex.video_url %>" target="_blank" rel="noopener noreferrer"><%- include('icon', { name: 'video' }) %> Ver vídeo demonstrativo</a><% } %>
+            </li>
+          <% }) %>
+        </ol>
+      <% } %>
+    </section>
+  <% }) %>
+
+  <% if (view.general_notes) { %>
+    <section class="sheet-notes">
+      <h2>Orientações do professor</h2>
+      <p class="pre"><%= view.general_notes %></p>
+    </section>
+  <% } %>
+</article>

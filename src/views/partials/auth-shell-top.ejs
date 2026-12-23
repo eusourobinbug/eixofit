@@ -1,0 +1,15 @@
+<%- include('head', { bodyClass: 'auth-body', shell: false }) %>
+<div class="auth-wrap">
+  <div class="auth-side" aria-hidden="true">
+    <div class="auth-side-inner">
+      <div class="brand brand-xl"><%- include('logo') %><span>EixoFit</span></div>
+      <p class="auth-tagline">Cadastre alunos, monte treinos pelo celular e entregue a ficha em PDF ou pelo WhatsApp.</p>
+      <ul class="auth-points">
+        <li><%- include('icon', { name: 'check' }) %> Fichas A, B, C… organizadas em minutos</li>
+        <li><%- include('icon', { name: 'check' }) %> PDF profissional com a sua marca</li>
+        <li><%- include('icon', { name: 'check' }) %> Link seguro para o aluno, revogável a qualquer momento</li>
+      </ul>
+    </div>
+  </div>
+  <div class="auth-card">
+    <a class="brand brand-lg auth-mobile-brand" href="/"><%- include('logo') %><span>EixoFit</span></a>

@@ -1,0 +1,90 @@
+<%- include('partials/head') %>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Painel do professor</p>
+      <h1>Olá, <%= fmt.firstName(teacher.name) %>!</h1>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-secondary" href="/alunos/novo"><%- include('partials/icon', { name: 'plus' }) %> Cadastrar aluno</a>
+      <a class="btn btn-primary" href="/fichas/nova"><%- include('partials/icon', { name: 'clipboard' }) %> Criar treino</a>
+    </div>
+  </div>
+
+  <section class="stats" aria-label="Indicadores">
+    <a class="stat" href="/alunos?ver=ativos">
+      <span class="stat-label">Alunos ativos</span>
+      <span class="stat-value"><%= stats.activeStudents %></span>
+    </a>
+    <a class="stat" href="/fichas">
+      <span class="stat-label">Fichas ativas</span>
+      <span class="stat-value"><%= stats.activePlans %></span>
+    </a>
+    <a class="stat <%= stats.overdue ? 'stat-alert' : (stats.reviewsCount ? 'stat-warn' : '') %>" href="#revisoes">
+      <span class="stat-label">Revisão próxima ou vencida</span>
+      <span class="stat-value"><%= stats.reviewsCount %></span>
+      <% if (stats.overdue) { %><span class="stat-sub"><%= stats.overdue %> vencida<%= stats.overdue > 1 ? 's' : '' %></span><% } %>
+    </a>
+  </section>
+
+  <div class="grid-2">
+    <section class="card" id="revisoes" aria-labelledby="rev-title">
+      <div class="card-head">
+        <h2 id="rev-title"><%- include('partials/icon', { name: 'calendar' }) %> Revisões</h2>
+      </div>
+      <% if (!reviews.length) { %>
+        <p class="empty">Nenhuma ficha com revisão nos próximos dias. 👍</p>
+      <% } else { %>
+        <ul class="list">
+          <% reviews.forEach((r) => { const st = fmt.reviewState(r.review_date); %>
+            <li>
+              <a class="list-item" href="/fichas/<%= r.id %>">
+                <div class="list-main">
+                  <strong><%= r.name %></strong>
+                  <span class="muted"><%= r.student_name %></span>
+                </div>
+                <span class="badge badge-<%= st.kind %>"><%= st.label %></span>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <section class="card" aria-labelledby="alunos-title">
+      <div class="card-head">
+        <h2 id="alunos-title"><%- include('partials/icon', { name: 'users' }) %> Alunos</h2>
+        <a href="/alunos" class="link-sm">Ver todos</a>
+      </div>
+      <form class="search" method="get" action="/painel" role="search">
+        <label class="sr-only" for="q">Pesquisar aluno</label>
+        <%- include('partials/icon', { name: 'search' }) %>
+        <input id="q" name="q" type="search" placeholder="Pesquisar aluno pelo nome" value="<%= q %>">
+      </form>
+      <% if (!students.length) { %>
+        <div class="empty">
+          <% if (q) { %>Nenhum aluno encontrado para “<%= q %>”.<% } else { %>
+            Você ainda não cadastrou alunos.
+            <a class="btn btn-primary btn-sm" href="/alunos/novo">Cadastrar o primeiro aluno</a>
+          <% } %>
+        </div>
+      <% } else { %>
+        <ul class="list">
+          <% students.forEach((s) => { %>
+            <li>
+              <a class="list-item" href="/alunos/<%= s.id %>">
+                <%- include('partials/avatar', { person: s, src: '/arquivos/alunos/' + s.id + '/foto', size: 'sm' }) %>
+                <div class="list-main">
+                  <strong><%= s.full_name %><% if (s.is_demo) { %> <span class="badge badge-demo">fictício</span><% } %></strong>
+                  <span class="muted"><%= s.goal %></span>
+                </div>
+                <span class="badge <%= s.status === 'ativo' ? 'badge-ok' : 'badge-muted' %>"><%= s.active_plans %> ficha<%= s.active_plans === 1 ? '' : 's' %></span>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,30 @@
+</main>
+<%# Robin Bug — Canais (obrigatório em todo app do Robin Bug) %>
+<% const RB_U = 'eusourobinbug';
+   const RB_MAIN = [['YouTube','YT','#ff0033','https://www.youtube.com/@'+RB_U],['Instagram','IG','#d62976','https://www.instagram.com/'+RB_U],['TikTok','TT','#111111','https://www.tiktok.com/@'+RB_U],['Facebook','FB','#1877f2','https://www.facebook.com/profile.php?id=61597163637330'],['Kwai','KW','#ff7a00','https://www.kwai.com/@'+RB_U],['X','X','#000000','https://x.com/'+RB_U]];
+   const RB_FORUM = [['Reddit','RD','#ff4500','https://www.reddit.com/user/'+RB_U],['GitHub','GH','#24292f','https://github.com/'+RB_U],['TabNews','TN','#0e7a4a','https://www.tabnews.com.br/'+RB_U]]; %>
+<footer class="rb-brand">
+  <div class="rb-banner">
+    <img src="/img/robin-bug.webp" alt="Robin Bug, personagem de capuz com rosto de LED sorrindo, segurando uma lupa diante do computador" loading="lazy">
+    <div class="cap"><b>Robin <em>Bug</em> — @eusourobinbug! 🎭🏹</b><span>Criado por Robin Bug</span></div>
+  </div>
+  <% [['Redes', RB_MAIN], ['Fóruns e comunidades', RB_FORUM]].forEach(([titulo, lista]) => { %>
+  <div class="rb-label"><%= titulo %></div>
+  <div class="rb-socials">
+    <% lista.forEach(([n, a, c, u]) => { %><a class="rb-soc" href="<%= u %>" target="_blank" rel="noopener" aria-label="<%= n %> @<%= RB_U %>"><i class="rb-ic-<%= a.toLowerCase() %>"><%= a %></i><span><%= n %></span></a><% }) %>
+  </div>
+  <% }) %>
+  <p class="rb-sig">EixoFit · por Robin Bug — @eusourobinbug</p>
+</footer>
+<dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title" class="dialog-title">Confirmar ação</h2>
+    <p id="confirm-message"></p>
+    <div class="dialog-actions">
+      <button value="cancel" class="btn btn-ghost">Cancelar</button>
+      <button value="ok" class="btn btn-danger" id="confirm-ok">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

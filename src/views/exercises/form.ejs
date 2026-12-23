@@ -1,0 +1,50 @@
+<%- include('../partials/head') %>
+<div class="page page-narrow">
+  <a class="back-link" href="/exercicios"><%- include('../partials/icon', { name: 'back' }) %> Biblioteca</a>
+  <h1><%= exercise ? 'Editar exercício' : 'Novo exercício' %></h1>
+  <form method="post" action="<%= exercise ? '/exercicios/' + exercise.id : '/exercicios' %>" class="form card" data-loading novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field <%= errors.name ? 'has-error' : '' %>">
+      <label for="name">Nome <span class="req">*</span></label>
+      <input id="name" name="name" required maxlength="120" value="<%= values.name || '' %>">
+      <%- include('../partials/field-error', { field: 'name' }) %>
+    </div>
+    <div class="grid-form">
+      <div class="field <%= errors.muscle_group ? 'has-error' : '' %>">
+        <label for="muscle_group">Grupo muscular <span class="req">*</span></label>
+        <select id="muscle_group" name="muscle_group" required>
+          <option value="">Selecione</option>
+          <% groups.forEach((g) => { %><option value="<%= g %>" <%= values.muscle_group === g ? 'selected' : '' %>><%= g %></option><% }) %>
+        </select>
+        <%- include('../partials/field-error', { field: 'muscle_group' }) %>
+      </div>
+      <div class="field">
+        <label for="equipment">Equipamento <span class="optional">(opcional)</span></label>
+        <input id="equipment" name="equipment" maxlength="120" value="<%= values.equipment || '' %>">
+      </div>
+    </div>
+    <div class="field">
+      <label for="instructions">Instruções de execução</label>
+      <textarea id="instructions" name="instructions" rows="5" maxlength="3000"><%= values.instructions || '' %></textarea>
+    </div>
+    <div class="field <%= errors.video_url ? 'has-error' : '' %>">
+      <label for="video_url">Link de vídeo demonstrativo <span class="optional">(opcional)</span></label>
+      <input id="video_url" name="video_url" type="url" inputmode="url" maxlength="500" placeholder="https://" value="<%= values.video_url || '' %>">
+      <p class="hint">Use apenas vídeos próprios ou com autorização de uso.</p>
+      <%- include('../partials/field-error', { field: 'video_url' }) %>
+    </div>
+    <div class="form-actions">
+      <% if (exercise) { %>
+        <button class="btn btn-ghost btn-danger-text" type="submit" form="remove-form"><%- include('../partials/icon', { name: 'trash' }) %> Remover</button>
+      <% } %>
+      <a class="btn btn-ghost" href="/exercicios">Cancelar</a>
+      <button class="btn btn-primary" type="submit">Salvar</button>
+    </div>
+  </form>
+  <% if (exercise) { %>
+    <form id="remove-form" method="post" action="/exercicios/<%= exercise.id %>/remover" data-confirm="Remover “<%= exercise.name %>” da biblioteca? As fichas que já usam este exercício não serão alteradas.">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    </form>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

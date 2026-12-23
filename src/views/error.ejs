@@ -1,0 +1,8 @@
+<%- include('partials/head') %>
+<section class="empty-page">
+  <% if (!teacher) { %><a class="brand brand-lg" href="/"><%- include('partials/logo') %><span>EixoFit</span></a><% } %>
+  <h1><%= title %></h1>
+  <p class="muted"><%= message %></p>
+  <a class="btn btn-primary" href="<%= teacher ? '/painel' : '/entrar' %>"><%= teacher ? 'Voltar ao painel' : 'Ir para o login' %></a>
+</section>
+<%- include('partials/foot') %>

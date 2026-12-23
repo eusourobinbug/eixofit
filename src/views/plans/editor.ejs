@@ -1,0 +1,134 @@
+<%- include('../partials/head', { bodyClass: 'editor-body' }) %>
+<script type="application/json" id="plan-data"><%- JSON.stringify(editorData).replace(/</g, '\\u003c') %></script>
+<div class="editor-bar">
+  <div class="editor-bar-inner">
+    <a class="btn btn-ghost btn-sm" href="<%= backUrl %>" data-leave aria-label="Voltar"><%- include('../partials/icon', { name: 'back' }) %></a>
+    <div class="editor-bar-title">
+      <span class="eyebrow"><%= plan.is_template ? 'Modelo' : plan.student_name %></span>
+      <span id="bar-title" class="editor-bar-name"><%= plan.name %></span>
+    </div>
+    <span id="save-status" class="save-status" role="status" aria-live="polite">Salvo</span>
+    <a class="btn btn-secondary btn-sm" href="/fichas/<%= plan.id %>" data-leave><%- include('../partials/icon', { name: 'eye' }) %><span class="hide-sm">Visualizar</span></a>
+    <button type="button" id="save-btn" class="btn btn-primary btn-sm"><%- include('../partials/icon', { name: 'check' }) %> Salvar</button>
+  </div>
+</div>
+
+<div class="page editor" id="editor" data-plan-id="<%= plan.id %>" data-template="<%= plan.is_template ? '1' : '0' %>">
+  <div id="editor-errors" class="flash flash-error" role="alert" hidden></div>
+
+  <section class="card">
+    <h2 class="h-md">Dados <%= plan.is_template ? 'do modelo' : 'da ficha' %></h2>
+    <div class="field">
+      <label for="f-name">Nome <span class="req">*</span></label>
+      <input id="f-name" data-bind="name" maxlength="120" required>
+    </div>
+    <div class="field">
+      <label for="f-goal">Objetivo</label>
+      <input id="f-goal" data-bind="goal" maxlength="300">
+    </div>
+    <% if (!plan.is_template) { %>
+      <div class="grid-form">
+        <div class="field">
+          <label for="f-start">Data de início</label>
+          <input id="f-start" type="date" data-bind="start_date">
+        </div>
+        <div class="field">
+          <label for="f-review">Data de revisão</label>
+          <input id="f-review" type="date" data-bind="review_date">
+        </div>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="h-md">Treinos</h2>
+    </div>
+    <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Divisões do treino"></div>
+    <div id="day-panel"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="h-md">Orientações gerais para o aluno</h2>
+    <p class="hint">Aparecem no PDF e na página compartilhada. Ex.: aquecimento, frequência semanal, hidratação.</p>
+    <div class="field">
+      <label for="f-notes" class="sr-only">Orientações gerais</label>
+      <textarea id="f-notes" data-bind="general_notes" rows="5" maxlength="4000"></textarea>
+    </div>
+  </section>
+
+  <div class="editor-footer">
+    <a class="btn btn-ghost" href="/fichas/<%= plan.id %>" data-leave>Ver como o aluno recebe</a>
+    <button type="button" class="btn btn-primary btn-lg" data-save><%- include('../partials/icon', { name: 'check' }) %> Salvar ficha</button>
+  </div>
+</div>
+
+<template id="tpl-exercise">
+  <li class="ex-card">
+    <div class="ex-head">
+      <span class="ex-index" aria-hidden="true"></span>
+      <label class="sr-only" data-for="name">Nome do exercício</label>
+      <input class="ex-name" data-field="name" maxlength="120" placeholder="Nome do exercício" required>
+      <div class="ex-move">
+        <button type="button" class="icon-btn" data-act="up" aria-label="Mover para cima"><%- include('../partials/icon', { name: 'up' }) %></button>
+        <button type="button" class="icon-btn" data-act="down" aria-label="Mover para baixo"><%- include('../partials/icon', { name: 'down' }) %></button>
+        <button type="button" class="icon-btn icon-btn-danger" data-act="remove" aria-label="Remover exercício"><%- include('../partials/icon', { name: 'trash' }) %></button>
+      </div>
+    </div>
+    <div class="ex-grid">
+      <div class="field"><label data-for="sets">Séries</label><input data-field="sets" inputmode="numeric" maxlength="60" placeholder="3"></div>
+      <div class="field"><label data-for="reps">Repetições ou duração</label><input data-field="reps" maxlength="60" placeholder="10-12 ou 30s"></div>
+      <div class="field ex-load">
+        <label data-for="load">Carga</label>
+        <input data-field="load" maxlength="60" placeholder="Ex.: 20 kg">
+        <div class="chips">
+          <button type="button" class="chip" data-load="A definir">A definir</button>
+          <button type="button" class="chip" data-load="Peso corporal">Peso corporal</button>
+        </div>
+      </div>
+      <div class="field"><label data-for="rest">Descanso</label><input data-field="rest" maxlength="60" placeholder="60s"></div>
+    </div>
+    <details class="ex-more">
+      <summary>Observações e vídeo</summary>
+      <div class="field"><label data-for="notes">Observações específicas</label><textarea data-field="notes" rows="2" maxlength="1000" placeholder="Ex.: cadência 2-0-2, foco na contração"></textarea></div>
+      <div class="field"><label data-for="video_url">Link para vídeo <span class="optional">(opcional)</span></label><input data-field="video_url" type="url" inputmode="url" maxlength="500" placeholder="https://"></div>
+    </details>
+  </li>
+</template>
+
+<dialog id="library-dialog" class="dialog dialog-lg" aria-labelledby="lib-title">
+  <div class="dialog-head">
+    <h2 id="lib-title" class="dialog-title">Adicionar exercício</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Fechar"><%- include('../partials/icon', { name: 'x' }) %></button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" class="active" data-libtab="search" role="tab">Da biblioteca</button>
+    <button type="button" data-libtab="new" role="tab">Cadastrar novo</button>
+  </div>
+  <div data-libpane="search">
+    <div class="lib-filters">
+      <div class="search search-grow">
+        <%- include('../partials/icon', { name: 'search' }) %>
+        <label class="sr-only" for="lib-q">Pesquisar</label>
+        <input id="lib-q" type="search" placeholder="Pesquisar exercício" autocomplete="off">
+      </div>
+      <label class="sr-only" for="lib-group">Grupo muscular</label>
+      <select id="lib-group"><option value="">Todos os grupos</option></select>
+    </div>
+    <ul id="lib-results" class="lib-results" aria-live="polite"></ul>
+    <button type="button" class="btn btn-ghost btn-block" id="lib-blank"><%- include('../partials/icon', { name: 'plus' }) %> Adicionar em branco (sem salvar na biblioteca)</button>
+  </div>
+  <form data-libpane="new" id="lib-new-form" hidden novalidate>
+    <div class="field"><label for="ln-name">Nome <span class="req">*</span></label><input id="ln-name" name="name" maxlength="120" required></div>
+    <div class="grid-form">
+      <div class="field"><label for="ln-group">Grupo muscular <span class="req">*</span></label><select id="ln-group" name="muscle_group" required><option value="">Selecione</option></select></div>
+      <div class="field"><label for="ln-equip">Equipamento</label><input id="ln-equip" name="equipment" maxlength="120"></div>
+    </div>
+    <div class="field"><label for="ln-instr">Instruções de execução</label><textarea id="ln-instr" name="instructions" rows="3" maxlength="3000"></textarea></div>
+    <div class="field"><label for="ln-video">Link de vídeo <span class="optional">(opcional)</span></label><input id="ln-video" name="video_url" type="url" maxlength="500" placeholder="https://"></div>
+    <p id="ln-error" class="field-error" hidden></p>
+    <div class="dialog-actions"><button type="submit" class="btn btn-primary">Salvar na biblioteca e adicionar</button></div>
+  </form>
+</dialog>
+<script src="/js/editor.js" defer></script>
+<%- include('../partials/foot') %>

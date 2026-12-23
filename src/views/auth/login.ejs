@@ -1,0 +1,21 @@
+<%- include('../partials/auth-shell-top') %>
+<h1 class="auth-title">Entrar na EixoFit</h1>
+<p class="muted">Acesse sua área de professor.</p>
+<% if (error) { %><div class="flash flash-error" role="alert"><span><%= error %></span></div><% } %>
+<form method="post" action="/entrar" class="form" data-loading>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="field">
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" autocomplete="email" required value="<%= values.email || '' %>" autofocus>
+  </div>
+  <div class="field">
+    <label for="password">Senha</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+  </div>
+  <button class="btn btn-primary btn-block btn-lg" type="submit">Entrar</button>
+</form>
+<div class="auth-links">
+  <a href="/recuperar-senha">Esqueci minha senha</a>
+  <span>Novo por aqui? <a href="/cadastro"><strong>Criar conta</strong></a></span>
+</div>
+<%- include('../partials/auth-shell-bottom') %>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07090f">
+  <meta name="csrf-token" content="<%= csrfToken %>">
+  <title><%= title && title !== 'EixoFit' ? title + ' · EixoFit' : 'EixoFit' %></title>
+  <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<% if (teacher && (typeof shell === 'undefined' || shell)) { %>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/painel" aria-label="EixoFit — painel">
+        <%- include('logo') %><span>EixoFit</span>
+      </a>
+      <nav class="mainnav" aria-label="Navegação principal">
+        <% const nav = [['/painel','Painel','home'],['/alunos','Alunos','users'],['/fichas','Fichas','clipboard'],['/exercicios','Biblioteca','book'],['/perfil','Perfil','user']]; %>
+        <% nav.forEach(([href, label, icon]) => { const active = path === href || path.startsWith(href + '/') || (href === '/fichas' && path.startsWith('/modelos')); %>
+          <a href="<%= href %>" class="<%= active ? 'active' : '' %>" <%- active ? 'aria-current="page"' : '' %>>
+            <%- include('icon', { name: icon }) %><span><%= label %></span>
+          </a>
+        <% }) %>
+      </nav>
+      <form method="post" action="/sair" class="logout-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-ghost btn-sm" title="Sair da conta"><%- include('icon', { name: 'logout' }) %><span class="hide-sm">Sair</span></button>
+      </form>
+    </div>
+  </header>
+  <% if (teacher.is_demo) { %>
+    <div class="demo-banner" role="note">Conta de demonstração — todos os alunos e fichas desta conta são <strong>fictícios</strong>.</div>
+  <% } %>
+<% } %>
+<main id="conteudo" class="<%= teacher && (typeof shell === 'undefined' || shell) ? 'app-main' : 'plain-main' %>">
+<%- include('flash') %>

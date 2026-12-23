@@ -1,0 +1,136 @@
+<%- include('../partials/head') %>
+<div class="page page-wide">
+  <a class="back-link" href="<%= backUrl %>"><%- include('../partials/icon', { name: 'back' }) %> <%= plan.is_template ? 'Modelos' : plan.student_name %></a>
+
+  <div class="preview-layout">
+    <aside class="preview-actions" aria-label="Ações da ficha">
+      <div class="card">
+        <p class="eyebrow"><%= plan.is_template ? 'Modelo' : (plan.status === 'arquivada' ? 'Ficha arquivada' : 'Ficha ativa') %></p>
+        <h1 class="h-lg"><%= plan.name %></h1>
+        <% if (plan.status === 'arquivada') { %>
+          <p class="notice">Esta ficha está no histórico. Reative-a para editar ou compartilhar.</p>
+        <% } %>
+        <div class="btn-stack">
+          <% if (plan.status === 'ativa') { %>
+            <a class="btn btn-primary btn-block" href="/fichas/<%= plan.id %>/editar"><%- include('../partials/icon', { name: 'edit' }) %> Editar <%= plan.is_template ? 'modelo' : 'ficha' %></a>
+          <% } %>
+          <% if (plan.is_template) { %>
+            <a class="btn btn-secondary btn-block" href="/fichas/nova?modelo=<%= plan.id %>"><%- include('../partials/icon', { name: 'plus' }) %> Usar modelo para um aluno</a>
+          <% } %>
+          <a class="btn btn-secondary btn-block" href="/fichas/<%= plan.id %>/pdf" target="_blank" rel="noopener"><%- include('../partials/icon', { name: 'pdf' }) %> Gerar PDF</a>
+          <a class="btn btn-ghost btn-block" href="/fichas/<%= plan.id %>/pdf?download=1" download="<%= pdfName %>"><%- include('../partials/icon', { name: 'download' }) %> Baixar PDF</a>
+        </div>
+      </div>
+
+      <% if (!plan.is_template && plan.status === 'ativa' && !plan.student_archived_at) { %>
+      <div class="card" id="compartilhar">
+        <h2 class="h-md"><%- include('../partials/icon', { name: 'share' }) %> Compartilhar com o aluno</h2>
+
+        <h3 class="h-sm">1. Link da ficha</h3>
+        <p class="notice notice-info"><%- include('../partials/icon', { name: 'alert' }) %>
+          <span>Qualquer pessoa que receber o link poderá visualizar esta ficha. Dados privados do cadastro (observações, restrições, telefone) não são exibidos.</span></p>
+        <% if (!shareLink) { %>
+          <form method="post" action="/fichas/<%= plan.id %>/link">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-primary btn-block" type="submit"><%- include('../partials/icon', { name: 'link' }) %> Ativar link</button>
+          </form>
+        <% } else { %>
+          <div class="copy-field">
+            <label class="sr-only" for="share-url">Link da ficha</label>
+            <input id="share-url" readonly value="<%= shareUrl %>">
+            <button type="button" class="btn btn-secondary" data-copy="#share-url"><%- include('../partials/icon', { name: 'copy' }) %> Copiar</button>
+          </div>
+          <p class="small muted">Ativo desde <%= shareLink.created_at.slice(8, 10) %>/<%= shareLink.created_at.slice(5, 7) %>/<%= shareLink.created_at.slice(0, 4) %>. <a href="<%= shareUrl %>" target="_blank" rel="noopener">Abrir página do aluno</a></p>
+          <div class="btn-row">
+            <form method="post" action="/fichas/<%= plan.id %>/link/substituir" data-confirm="Gerar um novo link? O link atual vai parar de funcionar imediatamente e você precisará enviar o novo ao aluno.">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-ghost btn-sm" type="submit"><%- include('../partials/icon', { name: 'refresh' }) %> Substituir link</button>
+            </form>
+            <form method="post" action="/fichas/<%= plan.id %>/link/revogar" data-confirm="Revogar o link? Quem tiver o link não conseguirá mais acessar a ficha.">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-ghost btn-sm btn-danger-text" type="submit"><%- include('../partials/icon', { name: 'x' }) %> Revogar link</button>
+            </form>
+          </div>
+
+          <button type="button" class="btn btn-whatsapp btn-block" data-open-dialog="#wa-dialog"><%- include('../partials/icon', { name: 'whatsapp' }) %> Enviar pelo WhatsApp</button>
+        <% } %>
+
+        <h3 class="h-sm">2. Arquivo PDF</h3>
+        <div id="pdf-share" data-pdf-url="/fichas/<%= plan.id %>/pdf?download=1" data-pdf-name="<%= pdfName %>" data-title="<%= plan.name %>">
+          <button type="button" class="btn btn-secondary btn-block" id="native-share-btn" hidden><%- include('../partials/icon', { name: 'share' }) %> Compartilhar PDF</button>
+          <p class="small muted" id="native-share-hint" hidden>Abre o menu de compartilhamento do aparelho — escolha o WhatsApp e a conversa do aluno.</p>
+          <div id="share-fallback">
+            <a class="btn btn-secondary btn-block" href="/fichas/<%= plan.id %>/pdf?download=1" download="<%= pdfName %>"><%- include('../partials/icon', { name: 'download' }) %> Baixar PDF</a>
+            <p class="small muted">Baixe o PDF e anexe na conversa do aluno pelo WhatsApp.</p>
+          </div>
+          <p class="field-error" id="native-share-error" hidden></p>
+        </div>
+      </div>
+      <% } %>
+
+      <div class="card">
+        <h2 class="h-md">Mais ações</h2>
+        <form method="post" action="/fichas/<%= plan.id %>/duplicar" class="form-compact">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% if (!plan.is_template) { %>
+            <label for="dup-student" class="small">Duplicar para</label>
+            <select id="dup-student" name="student_id">
+              <% students.forEach((s) => { %><option value="<%= s.id %>" <%= s.id === plan.student_id ? 'selected' : '' %>><%= s.full_name %><%= s.id === plan.student_id ? ' (mesmo aluno)' : '' %></option><% }) %>
+            </select>
+          <% } %>
+          <button class="btn btn-ghost btn-block" type="submit"><%- include('../partials/icon', { name: 'copy' }) %> Duplicar <%= plan.is_template ? 'modelo' : 'ficha' %></button>
+        </form>
+        <% if (!plan.is_template) { %>
+          <form method="post" action="/fichas/<%= plan.id %>/modelo" class="form-compact">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label for="tpl-name" class="small">Nome do modelo</label>
+            <input id="tpl-name" name="name" maxlength="120" value="Modelo — <%= plan.name %>">
+            <button class="btn btn-ghost btn-block" type="submit"><%- include('../partials/icon', { name: 'template' }) %> Salvar como modelo</button>
+          </form>
+          <% if (plan.status === 'ativa') { %>
+            <form method="post" action="/fichas/<%= plan.id %>/arquivar" data-confirm="Arquivar esta ficha? Ela vai para o histórico do aluno e o link compartilhado deixa de funcionar.">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-ghost btn-block" type="submit"><%- include('../partials/icon', { name: 'archive' }) %> Arquivar ficha</button>
+            </form>
+          <% } else { %>
+            <form method="post" action="/fichas/<%= plan.id %>/reativar">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-secondary btn-block" type="submit">Reativar ficha</button>
+            </form>
+          <% } %>
+        <% } else { %>
+          <form method="post" action="/fichas/<%= plan.id %>/excluir" data-confirm="Excluir este modelo definitivamente? As fichas criadas a partir dele não serão alteradas. Esta ação não pode ser desfeita.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-ghost btn-block btn-danger-text" type="submit"><%- include('../partials/icon', { name: 'trash' }) %> Excluir modelo</button>
+          </form>
+        <% } %>
+      </div>
+    </aside>
+
+    <section class="preview-sheet" aria-label="Pré-visualização da ficha">
+      <p class="preview-label"><%- include('../partials/icon', { name: 'eye' }) %> Como o aluno vai receber</p>
+      <%- include('../partials/plan-view', { view, logoSrc: teacher.logo_file ? '/arquivos/perfil/logo' : null }) %>
+    </section>
+  </div>
+</div>
+
+<% if (shareUrl) { %>
+<dialog id="wa-dialog" class="dialog dialog-lg" aria-labelledby="wa-title">
+  <div class="dialog-head">
+    <h2 id="wa-title" class="dialog-title">Enviar pelo WhatsApp</h2>
+    <button type="button" class="icon-btn" data-close aria-label="Fechar"><%- include('../partials/icon', { name: 'x' }) %></button>
+  </div>
+  <p class="small">Para: <strong><%= plan.student_name %></strong> · <%= studentPhoneLabel %></p>
+  <div class="field">
+    <label for="wa-text">Mensagem (você pode editar antes de enviar)</label>
+    <textarea id="wa-text" rows="12" maxlength="3000"><%= whatsappMessage %></textarea>
+  </div>
+  <p class="small muted">O WhatsApp vai abrir com o número e a mensagem preenchidos. O envio só acontece quando você confirmar no WhatsApp.</p>
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+    <a class="btn btn-whatsapp" id="wa-open" href="https://wa.me/<%= studentPhoneDigits %>?text=<%= encodeURIComponent(whatsappMessage) %>" data-phone="<%= studentPhoneDigits %>" target="_blank" rel="noopener noreferrer"><%- include('../partials/icon', { name: 'whatsapp' }) %> Abrir WhatsApp</a>
+  </div>
+</dialog>
+<% } %>
+<script src="/js/share.js" defer></script>
+<%- include('../partials/foot') %>

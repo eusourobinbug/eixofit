@@ -1,0 +1,23 @@
+<%- include('../partials/auth-shell-top') %>
+<h1 class="auth-title">Criar nova senha</h1>
+<% if (!valid) { %>
+  <div class="flash flash-error" role="alert"><span>Este link é inválido, já foi usado ou expirou.</span></div>
+  <a class="btn btn-primary btn-block" href="/recuperar-senha">Solicitar novo link</a>
+<% } else { %>
+  <form method="post" action="/redefinir-senha/<%= token %>" class="form" data-loading>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field <%= errors.password ? 'has-error' : '' %>">
+      <label for="password">Nova senha</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" autofocus>
+      <p class="hint">Mínimo de 8 caracteres. Ao salvar, todas as sessões abertas serão encerradas.</p>
+      <%- include('../partials/field-error', { field: 'password' }) %>
+    </div>
+    <div class="field <%= errors.password_confirm ? 'has-error' : '' %>">
+      <label for="password_confirm">Confirme a nova senha</label>
+      <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required minlength="8">
+      <%- include('../partials/field-error', { field: 'password_confirm' }) %>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" type="submit">Salvar nova senha</button>
+  </form>
+<% } %>
+<%- include('../partials/auth-shell-bottom') %>

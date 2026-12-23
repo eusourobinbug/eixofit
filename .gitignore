@@ -1,0 +1,40 @@
+# Dependências e gerados
+node_modules/
+dist/
+coverage/
+test-output/
+
+# Segredos e ambiente local (nunca versionar)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.jks
+*.keystore
+credentials*.json
+
+# Banco de dados e arquivos de usuários (dados pessoais!)
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+uploads/
+dev-mail/
+
+# Logs e temporários
+*.log
+npm-debug.log*
+tmp/
+temp/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

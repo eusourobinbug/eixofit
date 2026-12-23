@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<div class="page">
+  <a class="back-link" href="/fichas"><%- include('../partials/icon', { name: 'back' }) %> Fichas</a>
+  <div class="page-head">
+    <div>
+      <h1>Modelos de treino</h1>
+      <p class="muted">Modelos são fichas reutilizáveis. Ao criar uma ficha a partir de um modelo, o conteúdo é copiado — alterar uma não altera a outra.</p>
+    </div>
+  </div>
+  <form method="post" action="/modelos" class="inline-form card">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label for="tpl-name" class="sr-only">Nome do novo modelo</label>
+    <input id="tpl-name" name="name" maxlength="120" placeholder="Nome do novo modelo (ex.: Iniciante full body)">
+    <button class="btn btn-primary" type="submit"><%- include('../partials/icon', { name: 'plus' }) %> Criar modelo</button>
+  </form>
+  <% if (!templates.length) { %>
+    <div class="card empty">Nenhum modelo ainda. Crie um acima ou use “Salvar como modelo” em qualquer ficha.</div>
+  <% } else { %>
+    <ul class="list card">
+      <% templates.forEach((t) => { %>
+        <li class="list-item list-item-actions">
+          <a class="list-main" href="/fichas/<%= t.id %>">
+            <strong><%= t.name %></strong>
+            <span class="muted small"><%= t.days_count %> treino<%= t.days_count === 1 ? '' : 's' %><% if (t.goal) { %> · <%= t.goal %><% } %></span>
+          </a>
+          <a class="btn btn-secondary btn-sm" href="/fichas/nova?modelo=<%= t.id %>">Usar</a>
+          <a class="btn btn-ghost btn-sm" href="/fichas/<%= t.id %>/editar" aria-label="Editar modelo <%= t.name %>"><%- include('../partials/icon', { name: 'edit' }) %></a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

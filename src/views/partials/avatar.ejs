@@ -1,0 +1,6 @@
+<% const _size = typeof size !== 'undefined' ? size : 'md'; %>
+<% if (person && person.photo_file && typeof src !== 'undefined' && src) { %>
+  <img class="avatar avatar-<%= _size %>" src="<%= src %>" alt="" loading="lazy">
+<% } else { %>
+  <span class="avatar avatar-<%= _size %> avatar-initials" aria-hidden="true"><%= fmt.initials(person ? (person.full_name || person.name) : '') %></span>
+<% } %>

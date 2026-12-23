@@ -1,0 +1,32 @@
+<%- include('../partials/head') %>
+<div class="page">
+  <div class="page-head">
+    <h1>Fichas</h1>
+    <div class="page-actions">
+      <a class="btn btn-secondary" href="/modelos"><%- include('../partials/icon', { name: 'template' }) %> Modelos</a>
+      <a class="btn btn-primary" href="/fichas/nova"><%- include('../partials/icon', { name: 'plus' }) %> Criar treino</a>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Filtrar fichas">
+    <a href="/fichas" class="<%= view === 'ativas' ? 'active' : '' %>">Ativas</a>
+    <a href="/fichas?ver=arquivadas" class="<%= view === 'arquivadas' ? 'active' : '' %>">Arquivadas</a>
+  </nav>
+  <% if (!plans.length) { %>
+    <div class="card empty"><%= view === 'ativas' ? 'Nenhuma ficha ativa.' : 'Nenhuma ficha arquivada.' %> <% if (view === 'ativas') { %><a class="btn btn-primary btn-sm" href="/fichas/nova">Criar treino</a><% } %></div>
+  <% } else { %>
+    <ul class="list card">
+      <% plans.forEach((p) => { const st = p.status === 'ativa' ? fmt.reviewState(p.review_date) : null; %>
+        <li>
+          <a class="list-item" href="/fichas/<%= p.id %>">
+            <div class="list-main">
+              <strong><%= p.name %></strong>
+              <span class="muted small"><%= p.student_name %><% if (p.start_date) { %> · início <%= fmt.formatDate(p.start_date) %><% } %></span>
+            </div>
+            <% if (st) { %><span class="badge badge-<%= st.kind %>"><%= st.label %></span><% } %>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

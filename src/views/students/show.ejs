@@ -1,0 +1,101 @@
+<%- include('../partials/head') %>
+<div class="page">
+  <a class="back-link" href="/alunos"><%- include('../partials/icon', { name: 'back' }) %> Alunos</a>
+
+  <section class="profile-head card">
+    <%- include('../partials/avatar', { person: student, src: '/arquivos/alunos/' + student.id + '/foto', size: 'xl' }) %>
+    <div class="profile-info">
+      <h1><%= student.full_name %><% if (student.is_demo) { %> <span class="badge badge-demo">fictício</span><% } %></h1>
+      <p class="meta-row">
+        <span class="badge badge-muted"><%= fmt.LEVELS[student.level] %></span>
+        <% if (student.archived_at) { %><span class="badge badge-vencida">Arquivado</span>
+        <% } else { %><span class="badge <%= student.status === 'ativo' ? 'badge-ok' : 'badge-muted' %>"><%= student.status === 'ativo' ? 'Ativo' : 'Inativo' %></span><% } %>
+      </p>
+      <dl class="facts">
+        <div><dt>Objetivo</dt><dd><%= student.goal %></dd></div>
+        <div><dt>WhatsApp</dt><dd><%= fmt.formatPhone(student.phone) %></dd></div>
+        <% if (student.email) { %><div><dt>E-mail</dt><dd><%= student.email %></dd></div><% } %>
+      </dl>
+    </div>
+    <div class="profile-actions">
+      <% if (!student.archived_at) { %>
+        <a class="btn btn-primary" href="/fichas/nova?aluno=<%= student.id %>"><%- include('../partials/icon', { name: 'plus' }) %> Nova ficha</a>
+        <a class="btn btn-secondary" href="/alunos/<%= student.id %>/editar"><%- include('../partials/icon', { name: 'edit' }) %> Editar</a>
+        <form method="post" action="/alunos/<%= student.id %>/arquivar" data-confirm="Arquivar <%= student.full_name %>? O aluno sai das listas e os links compartilhados das fichas param de funcionar. Você pode restaurar depois.">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-ghost" type="submit"><%- include('../partials/icon', { name: 'archive' }) %> Arquivar</button>
+        </form>
+      <% } else { %>
+        <form method="post" action="/alunos/<%= student.id %>/restaurar">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-primary" type="submit">Restaurar aluno</button>
+        </form>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (student.restrictions || student.private_notes) { %>
+    <section class="private-box">
+      <p class="private-title"><%- include('../partials/icon', { name: 'lock' }) %> Informações privadas — não aparecem para o aluno</p>
+      <% if (student.restrictions) { %><h3 class="h-sm">Restrições informadas</h3><p class="pre"><%= student.restrictions %></p><% } %>
+      <% if (student.private_notes) { %><h3 class="h-sm">Observações privadas</h3><p class="pre"><%= student.private_notes %></p><% } %>
+    </section>
+  <% } %>
+
+  <section class="card">
+    <div class="card-head"><h2>Treinos atuais</h2></div>
+    <% if (!currentPlans.length) { %>
+      <div class="empty">
+        Nenhuma ficha ativa.
+        <% if (!student.archived_at) { %>
+          <div class="empty-actions">
+            <a class="btn btn-primary btn-sm" href="/fichas/nova?aluno=<%= student.id %>">Criar ficha</a>
+            <% if (templates.length) { %><span class="muted small">ou use um dos seus <%= templates.length %> modelo(s) ao criar.</span><% } %>
+          </div>
+        <% } %>
+      </div>
+    <% } else { %>
+      <ul class="list">
+        <% currentPlans.forEach((p) => { const st = fmt.reviewState(p.review_date); %>
+          <li class="list-item list-item-actions">
+            <a class="list-main" href="/fichas/<%= p.id %>">
+              <strong><%= p.name %></strong>
+              <span class="muted small">
+                <%= p.days_count %> treino<%= p.days_count === 1 ? '' : 's' %>
+                <% if (p.start_date) { %> · início <%= fmt.formatDate(p.start_date) %><% } %>
+                <% if (p.shared) { %> · <span class="text-ok">link ativo</span><% } %>
+              </span>
+            </a>
+            <% if (st) { %><span class="badge badge-<%= st.kind %>"><%= st.label %></span><% } %>
+            <a class="btn btn-ghost btn-sm" href="/fichas/<%= p.id %>/editar" aria-label="Editar <%= p.name %>"><%- include('../partials/icon', { name: 'edit' }) %></a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Histórico de fichas</h2></div>
+    <% if (!pastPlans.length) { %>
+      <p class="empty">As fichas arquivadas aparecem aqui.</p>
+    <% } else { %>
+      <ul class="list">
+        <% pastPlans.forEach((p) => { %>
+          <li>
+            <a class="list-item" href="/fichas/<%= p.id %>">
+              <div class="list-main">
+                <strong><%= p.name %></strong>
+                <span class="muted small">
+                  <% if (p.start_date) { %><%= fmt.formatDate(p.start_date) %><% } %><% if (p.review_date) { %> a <%= fmt.formatDate(p.review_date) %><% } %>
+                  · arquivada em <%= fmt.formatDate((p.archived_at || '').slice(0, 10)) %>
+                </span>
+              </div>
+              <span class="badge badge-muted">Arquivada</span>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/foot') %>

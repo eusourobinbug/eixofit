@@ -1,0 +1,31 @@
+<%- include('../partials/auth-shell-top') %>
+<h1 class="auth-title">Criar conta de professor</h1>
+<p class="muted">Gratuito nesta versão. Leva menos de um minuto.</p>
+<% if (errors.form) { %><div class="flash flash-error" role="alert"><span><%= errors.form %></span></div><% } %>
+<form method="post" action="/cadastro" class="form" data-loading novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="field <%= errors.name ? 'has-error' : '' %>">
+    <label for="name">Nome completo</label>
+    <input id="name" name="name" autocomplete="name" required maxlength="120" value="<%= values.name || '' %>">
+    <%- include('../partials/field-error', { field: 'name' }) %>
+  </div>
+  <div class="field <%= errors.email ? 'has-error' : '' %>">
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" autocomplete="email" required value="<%= values.email || '' %>">
+    <%- include('../partials/field-error', { field: 'email' }) %>
+  </div>
+  <div class="field <%= errors.password ? 'has-error' : '' %>">
+    <label for="password">Senha</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+    <p class="hint">Mínimo de 8 caracteres.</p>
+    <%- include('../partials/field-error', { field: 'password' }) %>
+  </div>
+  <div class="field <%= errors.password_confirm ? 'has-error' : '' %>">
+    <label for="password_confirm">Confirme a senha</label>
+    <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required minlength="8">
+    <%- include('../partials/field-error', { field: 'password_confirm' }) %>
+  </div>
+  <button class="btn btn-primary btn-block btn-lg" type="submit">Criar conta</button>
+</form>
+<div class="auth-links"><span>Já tem conta? <a href="/entrar"><strong>Entrar</strong></a></span></div>
+<%- include('../partials/auth-shell-bottom') %>

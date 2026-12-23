@@ -1,0 +1,57 @@
+<%- include('../partials/head') %>
+<div class="page page-narrow">
+  <a class="back-link" href="<%= values.student_id ? '/alunos/' + values.student_id : '/painel' %>"><%- include('../partials/icon', { name: 'back' }) %> Voltar</a>
+  <h1>Criar treino</h1>
+  <% if (!students.length) { %>
+    <div class="card empty">
+      Para criar um treino, primeiro cadastre um aluno.
+      <a class="btn btn-primary btn-sm" href="/alunos/novo">Cadastrar aluno</a>
+    </div>
+  <% } else { %>
+  <form method="post" action="/fichas" class="form card" data-loading novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field <%= errors.student_id ? 'has-error' : '' %>">
+      <label for="student_id">Aluno <span class="req">*</span></label>
+      <select id="student_id" name="student_id" required>
+        <option value="">Selecione o aluno</option>
+        <% students.forEach((s) => { %><option value="<%= s.id %>" <%= String(values.student_id) === String(s.id) ? 'selected' : '' %>><%= s.full_name %></option><% }) %>
+      </select>
+      <%- include('../partials/field-error', { field: 'student_id' }) %>
+    </div>
+    <div class="field">
+      <label for="name">Nome da ficha</label>
+      <input id="name" name="name" maxlength="120" placeholder="Ex.: Hipertrofia — fase 1" value="<%= values.name || '' %>">
+      <p class="hint">Se ficar em branco, usamos “Treino” ou o nome do modelo.</p>
+    </div>
+    <div class="field">
+      <label for="goal">Objetivo da ficha</label>
+      <input id="goal" name="goal" maxlength="300" placeholder="Se ficar em branco, usamos o objetivo do aluno" value="<%= values.goal || '' %>">
+    </div>
+    <div class="grid-form">
+      <div class="field <%= errors.start_date ? 'has-error' : '' %>">
+        <label for="start_date">Data de início</label>
+        <input id="start_date" name="start_date" type="date" value="<%= values.start_date || '' %>">
+        <%- include('../partials/field-error', { field: 'start_date' }) %>
+      </div>
+      <div class="field <%= errors.review_date ? 'has-error' : '' %>">
+        <label for="review_date">Data de revisão</label>
+        <input id="review_date" name="review_date" type="date" value="<%= values.review_date || '' %>">
+        <%- include('../partials/field-error', { field: 'review_date' }) %>
+      </div>
+    </div>
+    <div class="field <%= errors.template_id ? 'has-error' : '' %>">
+      <label for="template_id">Começar a partir de um modelo <span class="optional">(opcional)</span></label>
+      <select id="template_id" name="template_id">
+        <option value="">Ficha em branco</option>
+        <% templates.forEach((t) => { %><option value="<%= t.id %>" <%= String(values.template_id) === String(t.id) ? 'selected' : '' %>><%= t.name %></option><% }) %>
+      </select>
+      <p class="hint">O conteúdo do modelo é copiado. Editar esta ficha não altera o modelo.</p>
+      <%- include('../partials/field-error', { field: 'template_id' }) %>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary btn-lg" type="submit">Continuar para o editor</button>
+    </div>
+  </form>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

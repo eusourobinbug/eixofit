@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1>Biblioteca de exercícios</h1>
+      <p class="muted">Sua biblioteca é editável. Alterar um exercício aqui não muda as fichas já montadas.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-primary" href="/exercicios/novo"><%- include('../partials/icon', { name: 'plus' }) %> Novo exercício</a>
+    </div>
+  </div>
+
+  <form class="toolbar" method="get" action="/exercicios" role="search">
+    <div class="search search-grow">
+      <label class="sr-only" for="q">Pesquisar exercício</label>
+      <%- include('../partials/icon', { name: 'search' }) %>
+      <input id="q" name="q" type="search" placeholder="Pesquisar pelo nome" value="<%= q %>">
+    </div>
+    <label class="sr-only" for="grupo">Grupo muscular</label>
+    <select id="grupo" name="grupo" data-autosubmit>
+      <option value="">Todos os grupos</option>
+      <% groups.forEach((g) => { %><option value="<%= g %>" <%= g === group ? 'selected' : '' %>><%= g %></option><% }) %>
+    </select>
+    <button class="btn btn-secondary" type="submit">Filtrar</button>
+  </form>
+
+  <p class="small muted"><%= exercises.length %> exercício<%= exercises.length === 1 ? '' : 's' %></p>
+  <% if (!exercises.length) { %>
+    <div class="card empty">Nenhum exercício encontrado. <a href="/exercicios/novo">Cadastrar um novo</a></div>
+  <% } else { %>
+    <ul class="exercise-grid">
+      <% exercises.forEach((e) => { %>
+        <li class="exercise-card">
+          <div class="exercise-card-head">
+            <h2 class="h-sm"><%= e.name %></h2>
+            <% if (e.is_custom) { %><span class="badge badge-ok">Próprio</span><% } %>
+          </div>
+          <p class="meta-row"><span class="badge badge-muted"><%= e.muscle_group %></span><% if (e.equipment) { %><span class="small muted"><%= e.equipment %></span><% } %></p>
+          <% if (e.instructions) { %><details><summary>Como executar</summary><p class="small"><%= e.instructions %></p></details><% } %>
+          <div class="exercise-card-actions">
+            <% if (e.video_url) { %><a class="link-sm" href="<%= e.video_url %>" target="_blank" rel="noopener noreferrer"><%- include('../partials/icon', { name: 'video' }) %> Vídeo</a><% } %>
+            <a class="btn btn-ghost btn-sm" href="/exercicios/<%= e.id %>/editar"><%- include('../partials/icon', { name: 'edit' }) %> Editar</a>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

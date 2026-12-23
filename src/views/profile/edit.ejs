@@ -1,0 +1,80 @@
+<%- include('../partials/head') %>
+<div class="page page-narrow">
+  <h1>Perfil e configurações</h1>
+  <% if (Object.keys(errors).length) { %><div class="flash flash-error" role="alert"><span>Revise os campos destacados.</span></div><% } %>
+  <form method="post" action="/perfil" enctype="multipart/form-data" class="form card" data-loading novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="h-md">Seus dados</h2>
+    <div class="photo-field">
+      <%- include('../partials/avatar', { person: teacher, src: '/arquivos/perfil/foto', size: 'lg' }) %>
+      <div class="field <%= errors.photo ? 'has-error' : '' %>">
+        <label for="photo">Foto <span class="optional">(opcional)</span></label>
+        <input id="photo" name="photo" type="file" accept="image/png,image/jpeg">
+        <% if (teacher.photo_file) { %><label class="check"><input type="checkbox" name="remove_photo" value="1"> Remover foto</label><% } %>
+        <%- include('../partials/field-error', { field: 'photo' }) %>
+      </div>
+    </div>
+    <div class="field <%= errors.name ? 'has-error' : '' %>">
+      <label for="name">Nome <span class="req">*</span></label>
+      <input id="name" name="name" required maxlength="120" value="<%= values.name %>">
+      <p class="hint">Aparece no PDF, na página compartilhada e na assinatura da mensagem do WhatsApp.</p>
+      <%- include('../partials/field-error', { field: 'name' }) %>
+    </div>
+    <div class="field">
+      <label>E-mail</label>
+      <input value="<%= teacher.email %>" disabled>
+    </div>
+    <div class="grid-form">
+      <div class="field <%= errors.phone ? 'has-error' : '' %>">
+        <label for="phone">Telefone <span class="optional">(opcional)</span></label>
+        <input id="phone" name="phone" type="tel" maxlength="30" placeholder="+55 11 98765-4321" value="<%= values.phone_input || (values.phone ? fmt.formatPhone(values.phone) : '') %>">
+        <%- include('../partials/field-error', { field: 'phone' }) %>
+      </div>
+      <div class="field">
+        <label for="professional_registry">Registro profissional <span class="optional">(opcional)</span></label>
+        <input id="professional_registry" name="professional_registry" maxlength="60" placeholder="Ex.: CREF 000000-G/SP" value="<%= values.professional_registry || '' %>">
+      </div>
+    </div>
+    <div class="photo-field">
+      <% if (teacher.logo_file) { %><img class="logo-preview" src="/arquivos/perfil/logo" alt="Sua logo atual"><% } else { %><span class="logo-preview logo-empty">Sem logo</span><% } %>
+      <div class="field <%= errors.logo ? 'has-error' : '' %>">
+        <label for="logo">Logo <span class="optional">(opcional)</span></label>
+        <input id="logo" name="logo" type="file" accept="image/png,image/jpeg">
+        <p class="hint">PNG ou JPG, até 3 MB. Aparece no cabeçalho do PDF e da página do aluno.</p>
+        <% if (teacher.logo_file) { %><label class="check"><input type="checkbox" name="remove_logo" value="1"> Remover logo</label><% } %>
+        <%- include('../partials/field-error', { field: 'logo' }) %>
+      </div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Salvar perfil</button></div>
+  </form>
+
+  <form method="post" action="/perfil/senha" class="form card" data-loading novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 class="h-md">Alterar senha</h2>
+    <div class="field <%= pwErrors.current_password ? 'has-error' : '' %>">
+      <label for="current_password">Senha atual</label>
+      <input id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+      <%- include('../partials/field-error', { field: 'current_password', errors: pwErrors }) %>
+    </div>
+    <div class="grid-form">
+      <div class="field <%= pwErrors.password ? 'has-error' : '' %>">
+        <label for="new_password">Nova senha</label>
+        <input id="new_password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <%- include('../partials/field-error', { field: 'password', errors: pwErrors }) %>
+      </div>
+      <div class="field <%= pwErrors.password_confirm ? 'has-error' : '' %>">
+        <label for="password_confirm">Confirme a nova senha</label>
+        <input id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" minlength="8" required>
+        <%- include('../partials/field-error', { field: 'password_confirm', errors: pwErrors }) %>
+      </div>
+    </div>
+    <div class="form-actions"><button class="btn btn-secondary" type="submit">Alterar senha</button></div>
+  </form>
+
+  <form method="post" action="/sair" class="card logout-card">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <span class="muted">Conectado como <%= teacher.email %></span>
+    <button class="btn btn-ghost" type="submit"><%- include('../partials/icon', { name: 'logout' }) %> Sair da conta</button>
+  </form>
+</div>
+<%- include('../partials/foot') %>

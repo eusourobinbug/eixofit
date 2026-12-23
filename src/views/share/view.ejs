@@ -1,0 +1,13 @@
+<%- include('../partials/head', { bodyClass: 'public-body', shell: false }) %>
+<div class="public-page">
+  <div class="public-actions">
+    <a class="btn btn-primary btn-lg" href="/f/<%= token %>/pdf?download=1" download="<%= pdfName %>"><%- include('../partials/icon', { name: 'download' }) %> Baixar PDF</a>
+    <a class="btn btn-ghost" href="/f/<%= token %>/pdf" target="_blank" rel="noopener"><%- include('../partials/icon', { name: 'pdf' }) %> Abrir PDF</a>
+  </div>
+  <%- include('../partials/plan-view', { view, logoSrc: hasLogo ? '/f/' + token + '/logo' : null }) %>
+  <footer class="public-footer">
+    <p>Ficha enviada por <strong><%= view.teacher.name %></strong> pela <strong>EixoFit</strong>.</p>
+    <p class="small muted">Em caso de dor ou desconforto, interrompa o exercício e fale com seu professor.</p>
+  </footer>
+</div>
+<%- include('../partials/foot') %>

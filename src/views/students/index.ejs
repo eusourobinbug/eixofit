@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+<div class="page">
+  <div class="page-head">
+    <h1>Alunos</h1>
+    <div class="page-actions">
+      <a class="btn btn-primary" href="/alunos/novo"><%- include('../partials/icon', { name: 'plus' }) %> Cadastrar aluno</a>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <form class="search search-grow" method="get" action="/alunos" role="search">
+      <input type="hidden" name="ver" value="<%= view %>">
+      <label class="sr-only" for="q">Pesquisar aluno</label>
+      <%- include('../partials/icon', { name: 'search' }) %>
+      <input id="q" name="q" type="search" placeholder="Pesquisar pelo nome" value="<%= q %>">
+    </form>
+    <nav class="tabs" aria-label="Filtrar alunos">
+      <% [['todos','Todos'],['ativos','Ativos'],['inativos','Inativos'],['arquivados','Arquivados']].forEach(([key,label]) => { %>
+        <a href="/alunos?ver=<%= key %><%= q ? '&q=' + encodeURIComponent(q) : '' %>" class="<%= view === key ? 'active' : '' %>" <%- view === key ? 'aria-current="page"' : '' %>><%= label %></a>
+      <% }) %>
+    </nav>
+  </div>
+
+  <% if (!students.length) { %>
+    <div class="card empty">
+      <% if (q) { %>Nenhum aluno encontrado para “<%= q %>”.
+      <% } else if (view === 'arquivados') { %>Nenhum aluno arquivado.
+      <% } else { %>Nenhum aluno por aqui ainda. <a class="btn btn-primary btn-sm" href="/alunos/novo">Cadastrar aluno</a><% } %>
+    </div>
+  <% } else { %>
+    <ul class="cards-list">
+      <% students.forEach((s) => { %>
+        <li>
+          <a class="student-card" href="/alunos/<%= s.id %>">
+            <%- include('../partials/avatar', { person: s, src: '/arquivos/alunos/' + s.id + '/foto', size: 'md' }) %>
+            <div class="list-main">
+              <strong><%= s.full_name %><% if (s.is_demo) { %> <span class="badge badge-demo">fictício</span><% } %></strong>
+              <span class="muted"><%= s.goal %></span>
+              <span class="meta-row">
+                <span class="badge badge-muted"><%= fmt.LEVELS[s.level] %></span>
+                <% if (s.archived_at) { %><span class="badge badge-muted">Arquivado</span>
+                <% } else { %><span class="badge <%= s.status === 'ativo' ? 'badge-ok' : 'badge-muted' %>"><%= s.status === 'ativo' ? 'Ativo' : 'Inativo' %></span><% } %>
+                <span class="small muted"><%= s.active_plans %> ficha<%= s.active_plans === 1 ? '' : 's' %> ativa<%= s.active_plans === 1 ? '' : 's' %></span>
+              </span>
+            </div>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>
